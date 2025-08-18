@@ -105,14 +105,14 @@ func main() {
 
 	switch os.Args[1] {
 	case "add":
-		domList, err = GetDomainList(domStr, yamlStr)
+		domList, err = domLib.GetDomainList(domStr, yamlStr)
 		if err != nil {log.Fatalf("error -- GetDomainList: %v\n", err)}
 		if dbg {domLib.PrintDomList(domList)}
 		err = domLib.AddDomains(domList)
 		if err != nil {log.Fatalf("error -- AddDomains: %v\n", err)}
 
 	case "del":
-		domList, err = GetDomainList(domStr, yamlStr)
+		domList, err = domLib.GetDomainList(domStr, yamlStr)
 		if err != nil {log.Fatalf("error -- GetDomainList: %v\n", err)}
 		if dbg {domLib.PrintDomList(domList)}
 		err = domLib.DelDomains(domList)
@@ -135,6 +135,7 @@ func main() {
 
 }
 
+/*
 func GetDomainList(domStr, yamlStr string) (domList []string, err error) {
 	if len(yamlStr) == 0 && len(domStr) == 0 {
 		return domList, fmt.Errorf("error -- neither domain nor yaml filename provided!")
@@ -182,12 +183,11 @@ func readDomainsCli(domStr string)(domList []string, err error) {
 }
 
 
-func readYamlDomains(yamlStr string)(domList []string, err error) {
+func ReadYamlDomains(yamlStr string)(domList []string, err error) {
 
 	if len(yamlStr) == 0 {return domList, fmt.Errorf("no DomStr!")}
 
 	// check for yaml ext
-//	if
 
 	yamlFilnam := yamlStr + ".yaml"
 
@@ -199,3 +199,4 @@ func readYamlDomains(yamlStr string)(domList []string, err error) {
 
 	return domList, nil
 }
+*/
