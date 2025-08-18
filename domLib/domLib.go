@@ -62,6 +62,72 @@ func ReadDomains(yamlFilnam string) (domList []string, err error) {
 	return dList.DomList, nil
 }
 
+func GetDomainList(domStr, yamlStr string) (domList []string, err error) {
+    if len(yamlStr) == 0 && len(domStr) == 0 {
+        return domList, fmt.Errorf("error -- neither domain nor yaml filename provided!")
+    }
+    if len(yamlStr) > 0 && len(domStr) > 0 {
+        return domList, fmt.Errorf("error -- both domain and yaml filename provided!")
+    }
+
+    if len(domStr) > 0 {
+        domList, err = ReadDomainsCli(domStr)
+        if err != nil {return domList, fmt.Errorf("error -- readDomains: %v\n",err)}
+    }
+    if len(yamlStr) > 0 {
+        domList, err = ReadYamlDomains(yamlStr)
+        if err != nil {return domList, fmt.Errorf("error -- readYamlDomains: %v\n",err)}
+    }
+
+    return domList, nil
+
+func ReadDomainsCli(domStr string)(domList []string, err error) {
+
+    if len(domStr) == 0 {return domList, fmt.Errorf("no DomStr!")}
+
+    st:=0
+    domBSl := []byte(domStr)
+
+    for i:=0; i< len(domBSl); i++ {
+        if domBSl[i] == ',' {
+            dStr := string(domBSl[st:i])
+            dStr = strings.TrimSpace(dStr)
+            domList = append(domList, dStr)
+            if (i+1) < len(domBSl) {
+                st = i+1
+            } else { break; }
+        }
+    }
+    dStr := string(domBSl[st:])
+    dStr = strings.TrimSpace(dStr)
+    if len(dStr) >0 {
+        domList = append(domList, dStr)
+    }
+
+    return domList, nil
+}
+
+
+func ReadYamlDomains(yamlStr string)(domList []string, err error) {
+
+    if len(yamlStr) == 0 {return domList, fmt.Errorf("no DomStr!")}
+
+    // check for yaml ext
+
+    yamlFilnam := yamlStr + ".yaml"
+
+    domList, err = domLib.ReadDomains(yamlFilnam)
+//  yamlBs, err := os.ReadFile(yamlFilnam)
+    if err != nil {return domList, fmt.Errorf("yaml file read fail: %v", err)}
+
+//  fmt.Printf("dbg -- yamlFilnam\n%s\n",yamlBs)
+
+    return domList, nil
+}
+
+
+
+
 func ListDomains() (domList []string, err error) {
 
 	cloudDir := os.Getenv("Cloud")
