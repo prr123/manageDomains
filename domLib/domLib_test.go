@@ -83,3 +83,14 @@ func TestGetTlsCert(t *testing.T) {
     if err != nil {t.Errorf("error -- TestGetTlsCert: %v\n", err); return;}
 
 }
+
+func TestGetDomain (t *testing.T) {
+
+	domStr := "alpha.imgerp.eu, beta.imgerp.eu"
+	yamlStr := ""
+	domList, err := GetDomainList(domStr, yamlStr)
+	if err != nil {t.Errorf("error -- TestGetDomain: %v\n", err); return;}
+
+	if len(domList) == 0 {t.Errorf("error -- TestGetDomain no domain list!\n")}
+	if len(domList) != 2 {t.Errorf("error -- TestGetDomain incorrect list!\n")}
+}
