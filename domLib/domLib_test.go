@@ -45,7 +45,7 @@ func TestCheckCloud(t *testing.T) {
 
 func TestCheckDomain(t *testing.T) {
 
-    err := CheckDomain("test.imgerp.eu")
+    err := CheckDomain("ntest.imgerp.eu")
     if err != nil {t.Errorf("error -- CheckDomain: %v\n", err)}
 }
 
@@ -73,5 +73,13 @@ func TestCreCr(t *testing.T) {
 
 	err = CreLink("ntest.imgerp.eu")
     if err != nil {t.Errorf("error -- CreLink: %v\n", err)}
+
+}
+
+func TestGetTlsCert(t *testing.T) {
+
+//	cert, err := GetTlsCert("alpha.imgerp.eu")
+	_, err := GetTlsCert("alpha.imgerp.eu")
+    if err != nil {t.Errorf("error -- TestGetTlsCert: %v\n", err); return;}
 
 }
