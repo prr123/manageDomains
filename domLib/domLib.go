@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"time"
+	"strings"
 	"crypto/tls"
 
 	"github.com/goccy/go-yaml"
@@ -80,6 +81,7 @@ func GetDomainList(domStr, yamlStr string) (domList []string, err error) {
     }
 
     return domList, nil
+}
 
 func ReadDomainsCli(domStr string)(domList []string, err error) {
 
@@ -116,11 +118,9 @@ func ReadYamlDomains(yamlStr string)(domList []string, err error) {
 
     yamlFilnam := yamlStr + ".yaml"
 
-    domList, err = domLib.ReadDomains(yamlFilnam)
-//  yamlBs, err := os.ReadFile(yamlFilnam)
-    if err != nil {return domList, fmt.Errorf("yaml file read fail: %v", err)}
+    domList, err = ReadDomains(yamlFilnam)
 
-//  fmt.Printf("dbg -- yamlFilnam\n%s\n",yamlBs)
+    if err != nil {return domList, fmt.Errorf("yaml file read fail: %v", err)}
 
     return domList, nil
 }
