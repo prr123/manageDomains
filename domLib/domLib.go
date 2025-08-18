@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"time"
+	"crypto/tls"
 
 	"github.com/goccy/go-yaml"
 )
@@ -380,4 +381,40 @@ func CreLink (domain string)(err error) {
 	if err != nil {return fmt.Errorf("link fail: %v", err)}
 
 	return nil
+}
+
+func GetTlsCert(domain string) (cert tls.Certificate, err error) {
+
+	rootCloud := os.Getenv("CLOUD")
+    if rootCloud == "" { return cert, fmt.Errorf("env var 'cloud' not found found!")}
+
+	domAlt := []byte(domain)
+	for i:=0; i<len(domAlt); i++ {
+		if domAlt[i] == '.' {domAlt[i] = '_'}
+	}
+
+    keyFilnam := rootCloud + "/domains/" + domain + "/devops/" + string(domAlt) + ".key"
+    certFilnam := rootCloud + "/domains/" + domain + "/devops/" + string(domAlt) + ".crt"
+
+	cert, err = tls.LoadX509KeyPair(certFilnam, keyFilnam)
+	if err != nil {return cert, fmt.Errorf("cannot load tls certs for domain %s: %v", domain, err)}
+
+	return cert, nil
+}
+
+/*
+    _, err = os.Stat(crFilnam)
+    if err == nil {
+		return fmt.Errorf("domain cr file %s exists!\n", crFilnam)
+	} else {
+        if !(os.IsNotExist(err)) {
+            return fmt.Errorf("domain cr file err: %v\n", err)
+        }
+    }
+*/
+
+
+func CheckCert(domain string) (certs tls.Certificate, err error) {
+
+    return certs, nil
 }
