@@ -9,6 +9,7 @@ import (
 	"time"
 	"strings"
 	"crypto/tls"
+	"errors"
 
 	"github.com/goccy/go-yaml"
 )
@@ -239,6 +240,54 @@ func CheckDomain(domain string) (err error) {
 
 	return nil
 }
+
+func CheckDomainExt(domain string) (errList []string, err error) {
+
+	var errJs, errHtml, errImg, errDev error
+    rootCloud := os.Getenv("CLOUD")
+    if rootCloud == "" {
+		return errList, fmt.Errorf("env var 'cloud' not found found!")
+	}
+
+    domDir := rootCloud + "/domains/" + domain
+    _, err = os.Stat(domDir)
+    if err != nil {return errList, fmt.Errorf("domain subdirectory: %v\n", err)}
+
+	jsDir := domDir + "/js"
+    _, err1 := os.Stat(jsDir)
+    if err1 != nil {
+		errJs = fmt.Errorf("domain subdirectory js: %v\n", err1)
+		errList = append(errList, errJs.Error())
+	}
+
+	htmlDir := domDir + "/html"
+    _, err1 = os.Stat(htmlDir)
+    if err1 != nil {
+		errHtml = fmt.Errorf("domain subdirectory html: %v\n", err1)
+		errList = append(errList, errHtml.Error())
+	}
+
+	imgDir := domDir + "/img"
+    _, err1 = os.Stat(imgDir)
+    if err1 != nil {
+		errImg = fmt.Errorf("domain subdirectory img: %v\n", err1)
+		errList = append(errList, errImg.Error())
+	}
+
+	devopDir := domDir + "/devops"
+    _, err1 = os.Stat(devopDir)
+    if err1 != nil {
+		errDev = fmt.Errorf("domain subdirectory devops: %v\n", err1)
+		errList = append(errList, errDev.Error())
+	}
+
+	err = errors.Join(errJs, errHtml, errImg, errDev)
+
+//	fmt.Printf("error: %v", err)
+	return errList, err
+}
+
+
 
 func AddDomain (domain string) (err error) {
 
