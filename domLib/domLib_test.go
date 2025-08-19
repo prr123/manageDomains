@@ -2,7 +2,7 @@
 package domLib
 
 import (
-//	"fmt"
+	"fmt"
 	"testing"
 )
 
@@ -48,6 +48,29 @@ func TestCheckDomain(t *testing.T) {
     err := CheckDomain("ntest.imgerp.eu")
     if err != nil {t.Errorf("error -- CheckDomain: %v\n", err)}
 }
+
+func TestCheckDomainExt(t *testing.T) {
+
+    _, err := CheckDomainExt("ntest.imgerp.eu")
+    if err != nil {t.Errorf("error -- CheckDomainExt:\n%v\n", err)}
+
+    _, err = CheckDomainExt("gamma.imgerp.eu")
+    if err != nil {t.Errorf("error -- CheckDomainExt gamma:\n%v\n", err)}
+
+    errList, err := CheckDomainExt("delta.imgerp.eu")
+    if err != nil {
+		t.Errorf("error -- CheckDomainExt delta:\n%v\n", err)
+		for i:=0; i<len(errList); i++ {
+			fmt.Printf(" err[%d]: %s",i+1, errList[i])
+		}
+	}
+
+//	func ListError(err []error) {
+
+
+//	}
+}
+
 
 func TestDelDomain(t *testing.T) {
 
