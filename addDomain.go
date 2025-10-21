@@ -8,7 +8,9 @@
 // expect the env variable CLOUD has been declared
 //
 // 21/20/2025
-// add backup sub dir
+//  - add backup sub dir
+//  - fix domain in cr file
+
 
 package main
 
@@ -18,6 +20,7 @@ import(
 	"log"
 	"fmt"
 	"io"
+	"bytes"
 //	"strings"
 	"syscall"
  util "github.com/prr123/utility/utilLib"
@@ -129,7 +132,13 @@ func main() {
 	// still need to copy cr and service file from base
 	err =copyBaseFiles(ndomStr, subDevops)
 	if err != nil {log.Fatalf("error -- copy devops files from base: %v\n", err)}
-	log.Printf("info -- copied base files!\nsuccess\n")
+	log.Printf("info -- copied base files!\n")
+
+	// need to edit cr file
+	err = editCrFile(domDir, ndomStr)
+	if err != nil {log.Fatalf("error -- editCrFile: %v\n", err)}
+	log.Printf("info -- edited cr file!\nsuccess\n")
+
 }
 
 func creDir(dir, subdir string) (sub string, err error) {
@@ -147,6 +156,44 @@ func creDir(dir, subdir string) (sub string, err error) {
 		return base, fmt.Errorf("info -- sub dir: %s already exists\n", base)
 	}
 	return base, nil
+}
+
+func editCrFile(domDir, ndomStr string)(err error) {
+
+	dbg:= false
+
+	crFilnam := domDir +"/devops/" + ndomStr + ".cr"
+	crInp, err := os.ReadFile(crFilnam)
+	if err != nil {return fmt.Errorf("read: %v", err)}
+//	if dbg {fmt.Printf("*****\n%s\n******\n", crInp)}
+
+	idx := bytes.Index(crInp, []byte("- Domain: "))
+	if idx == -1 {return fmt.Errorf("cannot find Domain in cr file!")}
+
+//	if dbg {fmt.Printf("idx: %d\n", idx)}
+
+	idx2 := bytes.IndexByte(crInp[idx:], '\n')
+//	if dbg {fmt.Printf("idx2: %d\n", idx2)}
+
+	crOut := bytes.Clone(crInp[:idx+10])
+	dom := []byte(ndomStr)
+	for i:=0; i< len(ndomStr); i++ {
+		if dom[i] == '_' {dom[i] = '.'}
+	}
+//	if dbg {fmt.Printf("dom: %s\n", dom)}
+//	if dbg {fmt.Printf("crOut: %s\n", crOut)}
+
+	crOut = append(crOut, dom...)
+	crOut = append(crOut, '\n')
+//	if dbg {fmt.Printf("crOut2:\n%s\n", crOut)}
+
+	crOut = append(crOut, crInp[idx+idx2 +1:]...)
+	if dbg {fmt.Printf("crOut:\n%s\n", crOut)}
+
+	err = os.WriteFile(crFilnam, crOut, 0666)
+	if err != nil {return fmt.Errorf("write: %v", err)}
+
+	return nil
 }
 
 func copyBaseFiles(ndomStr, devops string)(err error) {
